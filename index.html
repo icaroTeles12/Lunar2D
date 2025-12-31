@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUNAR 2D // NEBULA ENGINE</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs/loader.min.js"></script>
+</head>
+<body>
+
+    <nav id="top-nav">
+        <div class="logo">LUNAR_2D <span class="version">v1.4_PRO_SAVE</span></div>
+        <button id="play-btn" class="btn-play" onclick="togglePlay()">RUN_SYSTEM</button>
+        
+        <div class="tabs">
+            <button id="btn-tab-scene" class="tab-btn active" onclick="switchTab('scene')">VIEWPORT</button>
+            <button id="btn-tab-script" class="tab-btn" onclick="switchTab('script')">LOGIC_EDITOR</button>
+        </div>
+    </nav>
+
+    <div id="main-layout">
+        
+        <aside id="hierarchy">
+            <div class="panel-header">SCENE_HIERARCHY</div>
+            <button class="btn-add" onclick="openModal()">+ INITIALIZE_ENTITY</button>
+            <div id="object-list" class="scroll-v"></div>
+        </aside>
+
+        <main id="editor-core">
+            
+            <div id="tab-scene" class="tab-content active">
+                <div id="viewport-container">
+                    <div class="canvas-frame">
+                        <canvas id="gameCanvas" width="800" height="450"></canvas>
+                    </div>
+                </div>
+                
+                <div id="console-log">
+                    <div class="panel-header">
+                        TERMINAL_OUTPUT 
+                        <button onclick="clearLog()">PURGE</button>
+                    </div>
+                    <div id="log-content"></div>
+                </div>
+            </div>
+
+            <div id="tab-script" class="tab-content">
+                <div id="script-editor-layout">
+                    <aside id="script-context-sidebar">
+                        <div class="panel-header">API_REFERENCE</div>
+                        <div class="api-item">move(x, y) / setPos(x, y)</div>
+                        <div class="api-item">setText(v) / setAsset(url)</div>
+                        <div class="api-item">colide(name) / colideGroup(tag)</div>
+                        <div class="api-item">spawn(n, x, y, g) / destroy()</div>
+                        <div class="api-item">setSceneBG(c) / setSceneImg(u)</div>
+                        <div class="api-item">clampScreen() / getDist(n)</div>
+                        <div class="api-item">key('w') / Global / self</div>
+                    </aside>
+                    <div id="script-area">
+                        <div id="monaco-editor-container"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <aside id="inspector">
+            <div class="panel-header">PROJECT_SETTINGS</div>
+            
+            <div class="env-controls" style="padding: 12px; border-bottom: 1px solid #333; background: #1a1a25;">
+                <label>SCENE_BG_COLOR</label>
+                <div style="display: flex; gap: 5px; margin-bottom: 10px;">
+                    <input type="color" id="bg-color-input" value="#0a0a12" oninput="updateEnv()">
+                    <button onclick="clearScene()" class="danger-btn" style="flex:1">PURGE</button>
+                </div>
+                
+                <label>BG_IMAGE_URL</label>
+                <input type="text" id="bg-image-input" placeholder="URL da imagem..." oninput="updateEnv()" style="margin-bottom:12px">
+
+                <div style="display: flex; gap: 5px;">
+                    <button onclick="SaveSystem.saveToFile()" class="btn-save">SAVE_JSON</button>
+                    <button onclick="document.getElementById('file-input').click()" class="btn-load">LOAD_JSON</button>
+                    <input type="file" id="file-input" style="display:none" onchange="handleFile(this)">
+                </div>
+            </div>
+
+            <div id="inspector-content"></div>
+        </aside>
+    </div>
+
+    <div id="creation-modal" class="modal">
+        <div class="modal-content">
+            <div class="panel-header">INITIALIZE_ENTITY</div>
+            <button class="modal-opt" onclick="createEntity('RECT')">RECT (QUADRADO)</button>
+            <button class="modal-opt" onclick="createEntity('TEXT')">UI_TEXT (TEXTO)</button>
+            <button class="modal-opt" onclick="createEntity('IMAGE')">SPRITE (IMAGEM)</button>
+            <button class="modal-opt" onclick="createEntity('TILE')">TILE (MAPA)</button>
+            <button class="btn-close" onclick="closeModal()">ABORT_COMMAND</button>
+        </div>
+    </div>
+
+    <script src="save.js"></script>
+    <script src="lunarAPI.js"></script>
+    <script src="engine.js"></script>
+
+    <script>
+        // Função auxiliar para lidar com o carregamento de arquivos JSON
+        function handleFile(input) {
+            if (!input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = () => SaveSystem.loadFromFile(reader.result);
+            reader.readAsText(input.files[0]);
+            input.value = ''; // Reseta o input para permitir carregar o mesmo arquivo denovo
+        }
+    </script>
+</body>
+</html>
